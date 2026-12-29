@@ -60,23 +60,29 @@ function toggleTodo(todo: Todo): void {
 }
 
 function deleteTodo(todo: Todo): void {
-  const snapshot = tasks.goals
+  const current = goal.value
+  const index = current ? current.todos.findIndex((entry) => entry.id === todo.id) : -1
+  if (!current || index === -1) return
   tasks.removeTodo(props.goalId, todo.id)
   liveMessage.value = ''
   toast.show(`ลบ "${todo.text}" แล้ว`, {
     actionLabel: 'เลื่อนกลับ',
-    onAction: () => tasks.restoreSnapshot(snapshot),
+    onAction: () => tasks.restoreTodos(props.goalId, [{ todo, index }]),
   })
 }
 
 function clearDone(): void {
-  const count = doneTodos.value.length
-  if (count === 0) return
-  const snapshot = tasks.goals
+  const current = goal.value
+  const placements = current
+    ? current.todos
+        .map((todo, index) => ({ todo, index }))
+        .filter((entry) => entry.todo.done)
+    : []
+  if (placements.length === 0) return
   tasks.clearDone(props.goalId)
-  toast.show(`ล้าง ${count} ขั้นตอนที่ทำแล้ว`, {
+  toast.show(`ล้าง ${placements.length} ขั้นตอนที่ทำแล้ว`, {
     actionLabel: 'เลื่อนกลับ',
-    onAction: () => tasks.restoreSnapshot(snapshot),
+    onAction: () => tasks.restoreTodos(props.goalId, placements),
   })
 }
 
@@ -160,15 +166,15 @@ function saveMeta(): void {
 function deleteGoal(): void {
   const current = goal.value
   if (!current) return
-  const snapshot = tasks.goals
   const goalId = current.id
+  const index = tasks.goals.findIndex((entry) => entry.id === goalId)
   metaOpen.value = false
   tasks.removeGoal(goalId)
   navigate('tasks')
   toast.show(`ลบ "${current.title}" แล้ว`, {
     actionLabel: 'เลื่อนกลับ',
     onAction: () => {
-      tasks.restoreSnapshot(snapshot)
+      tasks.restoreGoal(current, index)
       navigate('tasks', goalId)
     },
   })

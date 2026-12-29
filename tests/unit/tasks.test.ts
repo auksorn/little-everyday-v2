@@ -12,6 +12,8 @@ import {
   nextDueTodo,
   removeTodo,
   reopenGoal,
+  restoreGoal,
+  restoreTodos,
   sanitizeGoal,
   sanitizeGoals,
   sanitizeTodo,
@@ -231,5 +233,36 @@ describe('completion, stats and next due', () => {
 
     expect(nextDueTodo([], now)).toBeNull()
     expect(nextDueTodo([createGoal({ title: 'ไม่มีงาน' }, T)], now)).toBeNull()
+  })
+
+  it('restores removed todos granularly and restores a removed goal', () => {
+    const goal = createGoal({ title: 'บ้าน', emoji: '🧹' }, T)
+    let goals = addTodo([goal], goal.id, 'ซักผ้า', null, T)
+    goals = addTodo(goals, goal.id, 'ถูบ้าน', null, T)
+    const goalId = goals[0]!.id
+    const removedTodo = goals[0]!.todos[0]!
+    const afterRemove = removeTodo(goals, goalId, removedTodo.id)
+    const remaining = afterRemove[0]!.todos[0]!
+    const afterToggle = toggleTodo(afterRemove, goalId, remaining.id, T)
+
+    const restored = restoreTodos(afterToggle, goalId, [{ todo: removedTodo, index: 0 }])
+    expect(restored[0]!.todos.map((todo) => todo.text)).toEqual(['ซักผ้า', 'ถูบ้าน'])
+    expect(restored[0]!.todos[1]!.done).toBe(true)
+    expect(restoreTodos(restored, goalId, [{ todo: removedTodo, index: 0 }])).toBe(restored)
+    expect(restoreTodos(restored, 'missing', [{ todo: removedTodo, index: 0 }])).toBe(restored)
+
+    const clamped = restoreTodos(
+      removeTodo(restored, goalId, removedTodo.id),
+      goalId,
+      [{ todo: removedTodo, index: 99 }],
+    )
+    expect(clamped[0]!.todos.at(-1)!.id).toBe(removedTodo.id)
+
+    const second = createGoal({ title: 'งาน', emoji: '🎯' }, T + 1)
+    const list = [goals[0]!, second]
+    const removedGoal = restoreGoal(deleteGoal(list, list[0]!.id), list[0]!, 0)
+    expect(removedGoal.map((item) => item.title)).toEqual(['บ้าน', 'งาน'])
+    expect(restoreGoal(list, goals[0]!, 0)).toBe(list)
+    expect(restoreGoal([second], goals[0]!, -1).map((item) => item.title)).toEqual(['งาน', 'บ้าน'])
   })
 })

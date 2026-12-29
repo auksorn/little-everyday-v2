@@ -3,6 +3,7 @@ import {
   MAX_NOTE_LENGTH,
   createNote,
   removeNote,
+  restoreNote,
   sanitizeNote,
   sanitizeNotes,
   searchNotes,
@@ -59,5 +60,18 @@ describe('notes', () => {
     expect(searchNotes(notes, '  นม ').map((note) => note.id)).toEqual([c.id, a.id])
     expect(searchNotes(notes, 'mom').map((note) => note.id)).toEqual([b.id])
     expect(searchNotes(notes, 'ไม่มี').length).toBe(0)
+  })
+
+  it('restores a removed note at its original position', () => {
+    const a = createNote('หนึ่ง', T)!
+    const b = createNote('สอง', T + 1)!
+    const c = createNote('สาม', T + 2)!
+    const notes = [a, b, c]
+
+    const removed = removeNote(notes, b.id)
+    expect(restoreNote(removed, b, 1).map((note) => note.text)).toEqual(['หนึ่ง', 'สอง', 'สาม'])
+    expect(restoreNote(notes, b, 1)).toBe(notes)
+    expect(restoreNote([a, c], b, 99).map((note) => note.text)).toEqual(['หนึ่ง', 'สาม', 'สอง'])
+    expect(restoreNote([a, c], b, -1).at(-1)!.id).toBe(b.id)
   })
 })

@@ -5,6 +5,8 @@ import { readJson, STORAGE_KEYS, writeJson } from '../lib/storage'
 import {
   createNote,
   removeNote as removeNoteFromList,
+  restoreNote as restoreNoteInList,
+  sanitizeNote,
   sanitizeNotes,
   searchNotes,
   updateNoteContent,
@@ -56,6 +58,14 @@ export const useNotesStore = defineStore('notes', () => {
     return existing
   }
 
+  /** Granular undo: re-insert a removed note at its original position. */
+  function restoreNote(note: Note, index = -1): void {
+    const clean = sanitizeNote(note)
+    if (!clean) return
+    const next = restoreNoteInList(notes.value, clean, index)
+    if (next !== notes.value) commit(next)
+  }
+
   function restoreSnapshot(snapshot: readonly Note[]): void {
     commit(sanitizeNotes(snapshot))
   }
@@ -71,6 +81,7 @@ export const useNotesStore = defineStore('notes', () => {
     addNote,
     updateNote,
     removeNote,
+    restoreNote,
     restoreSnapshot,
     replaceAll,
   }

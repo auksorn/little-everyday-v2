@@ -56,11 +56,12 @@ function saveEdit(): void {
 }
 
 function deleteNote(note: Note): void {
-  const snapshot = notes.notes
+  const index = notes.notes.findIndex((entry) => entry.id === note.id)
+  if (index === -1) return
   notes.removeNote(note.id)
   toast.show('ลบโน้ตแล้ว', {
     actionLabel: 'เลื่อนกลับ',
-    onAction: () => notes.restoreSnapshot(snapshot),
+    onAction: () => notes.restoreNote(note, index),
   })
 }
 

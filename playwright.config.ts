@@ -1,6 +1,8 @@
 import { defineConfig } from '@playwright/test'
 
 const BASE_URL = 'http://127.0.0.1:4173/little-everyday-v2/'
+// Local runs use the installed Edge; CI installs Playwright's Chromium.
+const channel = process.env.CI ? undefined : 'msedge'
 
 export default defineConfig({
   testDir: './e2e',
@@ -13,7 +15,7 @@ export default defineConfig({
   expect: { timeout: 8_000 },
   use: {
     baseURL: BASE_URL,
-    channel: 'msedge',
+    ...(channel ? { channel } : {}),
     headless: true,
     viewport: { width: 390, height: 844 },
     hasTouch: true,

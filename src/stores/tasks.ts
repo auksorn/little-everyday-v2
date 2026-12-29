@@ -12,7 +12,11 @@ import {
   nextDueTodo,
   removeTodo as removeTodoFromList,
   reopenGoal,
+  restoreGoal as restoreGoalInList,
+  restoreTodos as restoreTodosInList,
+  sanitizeGoal,
   sanitizeGoals,
+  sanitizeTodo,
   taskSummary,
   toggleTodo as toggleTodoInList,
   updateGoalMeta as updateGoalMetaInList,
@@ -20,6 +24,7 @@ import {
   type GoalMetaPatch,
   type NewGoalInput,
   type TodoPatch,
+  type TodoPlacement,
 } from '../domain/tasks'
 import { markStorageFailure } from './storageStatus'
 
@@ -124,6 +129,27 @@ export const useTasksStore = defineStore('tasks', () => {
     if (next !== goals.value) commit(next)
   }
 
+  /** Granular undo: re-insert removed todos without reverting unrelated edits. */
+  function restoreTodos(goalId: string, placements: readonly TodoPlacement[]): void {
+    const clean = placements
+      .map((placement) => {
+        const todo = sanitizeTodo(placement.todo)
+        return todo ? { todo, index: placement.index } : null
+      })
+      .filter((entry): entry is TodoPlacement => entry !== null)
+    if (clean.length === 0) return
+    const next = restoreTodosInList(goals.value, goalId, clean)
+    if (next !== goals.value) commit(next)
+  }
+
+  /** Granular undo: re-insert a removed goal at its original position. */
+  function restoreGoal(goal: Goal, index = -1): void {
+    const clean = sanitizeGoal(goal)
+    if (!clean) return
+    const next = restoreGoalInList(goals.value, clean, index)
+    if (next !== goals.value) commit(next)
+  }
+
   function restoreSnapshot(snapshot: readonly Goal[]): void {
     commit(sanitizeGoals(snapshot))
   }
@@ -150,6 +176,8 @@ export const useTasksStore = defineStore('tasks', () => {
     clearDone,
     completeGoal,
     reopenGoal: reopenGoalById,
+    restoreTodos,
+    restoreGoal,
     restoreSnapshot,
     replaceAll,
   }

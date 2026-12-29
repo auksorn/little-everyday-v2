@@ -242,6 +242,42 @@ export function deleteGoal(goals: readonly Goal[], goalId: string): Goal[] {
   return goals.filter((goal) => goal.id !== goalId)
 }
 
+export interface TodoPlacement {
+  todo: Todo
+  index: number
+}
+
+/** Re-inserts previously removed todos at their original positions (granular undo). */
+export function restoreTodos(
+  goals: readonly Goal[],
+  goalId: string,
+  placements: readonly TodoPlacement[],
+): Goal[] {
+  return replaceGoal(goals, goalId, (goal) => {
+    let todos = goal.todos
+    let changed = false
+    const ordered = [...placements].sort((a, b) => a.index - b.index)
+    for (const placement of ordered) {
+      if (todos.some((existing) => existing.id === placement.todo.id)) continue
+      if (!changed) {
+        todos = todos.slice()
+        changed = true
+      }
+      const at = placement.index < 0 || placement.index > todos.length ? todos.length : placement.index
+      todos.splice(at, 0, placement.todo)
+    }
+    return changed ? { ...goal, todos } : goal
+  })
+}
+
+export function restoreGoal(goals: readonly Goal[], goal: Goal, index = -1): Goal[] {
+  if (goals.some((existing) => existing.id === goal.id)) return goals as Goal[]
+  const copy = goals.slice()
+  const at = index < 0 || index > copy.length ? copy.length : index
+  copy.splice(at, 0, goal)
+  return copy
+}
+
 export interface GoalStats {
   total: number
   done: number

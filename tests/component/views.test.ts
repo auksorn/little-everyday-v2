@@ -138,6 +138,31 @@ describe('ShoppingView + ShoppingDetailView', () => {
     expect(shopping.lists[0]!.items).toHaveLength(2)
   })
 
+  it('undo restores only the deleted item and keeps later edits', async () => {
+    ;({ wrapper } = await mountApp('shopping'))
+    const shopping = useShoppingStore()
+    const list = shopping.addList({ name: 'ของใช้', emoji: '🧺', tone: 'sage' })
+    shopping.addItem(list.id, 'สบู่')
+    shopping.addItem(list.id, 'ยาสีฟัน')
+    const { navigate } = await import('../../src/composables/useHashRoute')
+    navigate('shopping', list.id)
+    await flush(3)
+
+    // Delete the first item, then tick the second one before pressing undo.
+    await wrapper.findAll('.item-action.danger')[0]!.trigger('click')
+    await flush()
+    await wrapper.findAll('.check-btn')[0]!.trigger('click')
+    await flush()
+    expect(shopping.lists[0]!.items.find((item) => item.name === 'ยาสีฟัน')!.picked).toBe(true)
+
+    document.querySelector<HTMLButtonElement>('.toast-action')!.click()
+    await flush()
+    const items = shopping.lists[0]!.items
+    expect(items.map((item) => item.name)).toEqual(['สบู่', 'ยาสีฟัน'])
+    // The pickup made after the deletion is preserved, not rolled back.
+    expect(items.find((item) => item.name === 'ยาสีฟัน')!.picked).toBe(true)
+  })
+
   it('renames a list from the meta sheet and deletes it with undo', async () => {
     ;({ wrapper } = await mountApp('shopping'))
     const shopping = useShoppingStore()

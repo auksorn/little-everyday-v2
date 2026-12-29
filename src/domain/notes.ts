@@ -58,6 +58,15 @@ export function removeNote(notes: readonly Note[], id: string): Note[] {
   return notes.filter((note) => note.id !== id)
 }
 
+/** Re-inserts a removed note at its original position (granular undo). */
+export function restoreNote(notes: readonly Note[], note: Note, index = -1): Note[] {
+  if (notes.some((existing) => existing.id === note.id)) return notes as Note[]
+  const copy = notes.slice()
+  const at = index < 0 || index > copy.length ? copy.length : index
+  copy.splice(at, 0, note)
+  return copy
+}
+
 export function searchNotes(notes: readonly Note[], query: string): Note[] {
   const sorted = [...notes].sort((a, b) => b.updatedAt - a.updatedAt)
   const needle = String(query).trim().toLowerCase()

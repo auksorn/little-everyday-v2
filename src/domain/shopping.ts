@@ -278,6 +278,49 @@ export function deleteShoppingList(
   return lists.filter((list) => list.id !== listId)
 }
 
+export interface ShoppingItemPlacement {
+  item: ShoppingItem
+  index: number
+}
+
+/**
+ * Re-inserts previously removed items at their original positions without
+ * touching any other change made since (granular undo).
+ */
+export function restoreShoppingItems(
+  lists: readonly ShoppingList[],
+  listId: string,
+  placements: readonly ShoppingItemPlacement[],
+): ShoppingList[] {
+  return replaceList(lists, listId, (list) => {
+    let items = list.items
+    let changed = false
+    const ordered = [...placements].sort((a, b) => a.index - b.index)
+    for (const placement of ordered) {
+      if (items.some((existing) => existing.id === placement.item.id)) continue
+      if (!changed) {
+        items = items.slice()
+        changed = true
+      }
+      const at = placement.index < 0 || placement.index > items.length ? items.length : placement.index
+      items.splice(at, 0, placement.item)
+    }
+    return changed ? { ...list, items } : list
+  })
+}
+
+export function restoreShoppingList(
+  lists: readonly ShoppingList[],
+  list: ShoppingList,
+  index = -1,
+): ShoppingList[] {
+  if (lists.some((existing) => existing.id === list.id)) return lists as ShoppingList[]
+  const copy = lists.slice()
+  const at = index < 0 || index > copy.length ? copy.length : index
+  copy.splice(at, 0, list)
+  return copy
+}
+
 export interface ShoppingListStats {
   total: number
   picked: number

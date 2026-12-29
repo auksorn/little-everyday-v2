@@ -12,6 +12,8 @@ import {
   monthlySpend,
   removeShoppingItem,
   reopenShoppingList,
+  restoreShoppingItems,
+  restoreShoppingList,
   sanitizeShoppingItem,
   sanitizeShoppingList,
   sanitizeShoppingLists,
@@ -306,5 +308,47 @@ describe('stats and summaries', () => {
       itemCount: 1,
     })
     expect(monthlySpend([], new Date(2026, 11, 29))).toMatchObject({ total: 0, listCount: 0 })
+  })
+
+  it('restores removed items at their original position without touching later edits', () => {
+    let lists = [createShoppingList({ name: 'ของใช้', emoji: '🧺', tone: 'sage' }, T)]
+    const listId = lists[0]!.id
+    lists = addShoppingItem(lists, listId, 'สบู่', T)
+    lists = addShoppingItem(lists, listId, 'ยาสีฟัน', T)
+    lists = addShoppingItem(lists, listId, 'ผ้าเช็ดตัว', T)
+    const items = lists[0]!.items
+    const removed = items[1]!
+    const afterRemove = removeShoppingItem(lists, listId, removed.id)
+    // A later, unrelated change: tick the last item.
+    const last = afterRemove[0]!.items[1]!
+    const afterToggle = toggleShoppingItem(afterRemove, listId, last.id, T)
+
+    const restored = restoreShoppingItems(afterToggle, listId, [{ item: removed, index: 1 }])
+    expect(restored[0]!.items.map((item) => item.name)).toEqual(['สบู่', 'ยาสีฟัน', 'ผ้าเช็ดตัว'])
+    expect(restored[0]!.items.find((item) => item.id === last.id)!.picked).toBe(true)
+
+    // Already-present items are left alone, and bad positions clamp to the end.
+    const duplicate = restoreShoppingItems(restored, listId, [{ item: removed, index: 0 }])
+    expect(duplicate).toBe(restored)
+    const appended = restoreShoppingItems(
+      removeShoppingItem(restored, listId, removed.id),
+      listId,
+      [{ item: removed, index: 99 }],
+    )
+    expect(appended[0]!.items.at(-1)!.id).toBe(removed.id)
+    // Unknown lists are a no-op.
+    expect(restoreShoppingItems(restored, 'missing', [{ item: removed, index: 0 }])).toBe(restored)
+  })
+
+  it('restores a removed list at its original position (granular undo)', () => {
+    const first = createShoppingList({ name: 'แรก', emoji: '🛒', tone: 'sage' }, T)
+    const second = createShoppingList({ name: 'สอง', emoji: '🧺', tone: 'sky' }, T + 1)
+    const lists = [first, second]
+
+    const removed = deleteShoppingList(lists, first.id)
+    const restored = restoreShoppingList(removed, first, 0)
+    expect(restored.map((list) => list.name)).toEqual(['แรก', 'สอง'])
+    expect(restoreShoppingList(lists, first, 0)).toBe(lists)
+    expect(restoreShoppingList([second], first, -1).map((list) => list.name)).toEqual(['สอง', 'แรก'])
   })
 })

@@ -71,23 +71,29 @@ function toggleItem(item: ShoppingItem): void {
 }
 
 function deleteItem(item: ShoppingItem): void {
-  const snapshot = shopping.lists
+  const current = list.value
+  const index = current ? current.items.findIndex((entry) => entry.id === item.id) : -1
+  if (!current || index === -1) return
   shopping.removeItem(props.listId, item.id)
   liveMessage.value = ''
   toast.show(`ลบ "${item.name}" แล้ว`, {
     actionLabel: 'เลื่อนกลับ',
-    onAction: () => shopping.restoreSnapshot(snapshot),
+    onAction: () => shopping.restoreItems(props.listId, [{ item, index }]),
   })
 }
 
 function clearPicked(): void {
-  const count = pickedItems.value.length
-  if (count === 0) return
-  const snapshot = shopping.lists
+  const current = list.value
+  const placements = current
+    ? current.items
+        .map((item, index) => ({ item, index }))
+        .filter((entry) => entry.item.picked)
+    : []
+  if (placements.length === 0) return
   shopping.clearPicked(props.listId)
-  toast.show(`ล้าง ${count} รายการที่หยิบแล้ว`, {
+  toast.show(`ล้าง ${placements.length} รายการที่หยิบแล้ว`, {
     actionLabel: 'เลื่อนกลับ',
-    onAction: () => shopping.restoreSnapshot(snapshot),
+    onAction: () => shopping.restoreItems(props.listId, placements),
   })
 }
 
@@ -183,15 +189,15 @@ function saveMeta(): void {
 function deleteList(): void {
   const current = list.value
   if (!current) return
-  const snapshot = shopping.lists
   const listId = current.id
+  const index = shopping.lists.findIndex((entry) => entry.id === listId)
   metaOpen.value = false
   shopping.removeList(listId)
   navigate('shopping')
   toast.show(`ลบ "${current.name}" แล้ว`, {
     actionLabel: 'เลื่อนกลับ',
     onAction: () => {
-      shopping.restoreSnapshot(snapshot)
+      shopping.restoreList(current, index)
       navigate('shopping', listId)
     },
   })

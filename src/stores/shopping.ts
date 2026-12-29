@@ -11,6 +11,10 @@ import {
   monthlySpend,
   removeShoppingItem,
   reopenShoppingList,
+  restoreShoppingItems,
+  restoreShoppingList,
+  sanitizeShoppingItem,
+  sanitizeShoppingList,
   sanitizeShoppingLists,
   shoppingSummary,
   toggleShoppingItem,
@@ -18,6 +22,7 @@ import {
   updateShoppingListMeta,
   type NewShoppingListInput,
   type ShoppingItemPatch,
+  type ShoppingItemPlacement,
   type ShoppingListMetaPatch,
 } from '../domain/shopping'
 import { markStorageFailure } from './storageStatus'
@@ -121,6 +126,27 @@ export const useShoppingStore = defineStore('shopping', () => {
     if (next !== lists.value) commit(next)
   }
 
+  /** Granular undo: re-insert removed items without reverting unrelated edits. */
+  function restoreItems(listId: string, placements: readonly ShoppingItemPlacement[]): void {
+    const clean = placements
+      .map((placement) => {
+        const item = sanitizeShoppingItem(placement.item)
+        return item ? { item, index: placement.index } : null
+      })
+      .filter((entry): entry is ShoppingItemPlacement => entry !== null)
+    if (clean.length === 0) return
+    const next = restoreShoppingItems(lists.value, listId, clean)
+    if (next !== lists.value) commit(next)
+  }
+
+  /** Granular undo: re-insert a removed list at its original position. */
+  function restoreList(list: ShoppingList, index = -1): void {
+    const clean = sanitizeShoppingList(list)
+    if (!clean) return
+    const next = restoreShoppingList(lists.value, clean, index)
+    if (next !== lists.value) commit(next)
+  }
+
   function restoreSnapshot(snapshot: readonly ShoppingList[]): void {
     commit(sanitizeShoppingLists(snapshot))
   }
@@ -147,6 +173,8 @@ export const useShoppingStore = defineStore('shopping', () => {
     clearPicked,
     completeList,
     reopenList,
+    restoreItems,
+    restoreList,
     restoreSnapshot,
     replaceAll,
   }
