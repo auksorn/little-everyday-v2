@@ -1,0 +1,1 @@
+if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/little-everyday-v2/sw.js', { scope: '/little-everyday-v2/' })})}
