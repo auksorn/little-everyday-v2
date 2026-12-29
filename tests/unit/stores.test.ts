@@ -63,7 +63,9 @@ describe('shopping store', () => {
     expect(store.lists[0]!.items).toHaveLength(2)
 
     store.toggleItem(list.id, store.lists[0]!.items[0]!.id)
-    store.completeList(list.id)
+    store.toggleItem(list.id, store.lists[0]!.items[1]!.id)
+    expect(store.completeList(list.id)).toBe(true)
+    expect(store.historyLists).toHaveLength(1)
     store.reopenList(list.id)
     expect(store.historyLists).toHaveLength(0)
 

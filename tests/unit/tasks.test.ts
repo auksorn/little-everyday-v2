@@ -137,8 +137,9 @@ describe('todo operations are immutable', () => {
   })
 
   it('clears done todos only', () => {
-    let goals = addTodo([seedGoal()], seedGoal().id, 'a', null, T)
-    const id = goals[0]!.id
+    const base = seedGoal()
+    let goals = addTodo([base], base.id, 'a', null, T)
+    const id = base.id
     goals = addTodo(goals, id, 'b', null, T)
     const [a, b] = goals[0]!.todos
     goals = toggleTodo(goals, id, a!.id, T)
