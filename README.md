@@ -92,7 +92,7 @@ docs/                     design-direction.md, click-path-audit.md, security-rev
 - **Undo:** ใช้การคืนเฉพาะรายการที่ลบ (ไม่คืน snapshot ทั้งชุด) เพื่อไม่ให้ย้อนการแก้ไขอื่นที่ทำตามหลัง (ดู `docs/click-path-audit.md`)
 - **Offline:** Workbox precache ทุก asset รวมฟอนต์และ manifest; service worker ลงทะเบียนเฉพาะ production (`npm run dev` ไม่รบกวน)
 - **ไอคอน:** สร้างจาก `scripts/generate-icons.mjs` (sharp) เป็นใบไม้สีเซจบนการ์ดกระดาษครีม; มี maskable icon สำหรับ Android
-- **Deploy:** `npm run deploy` — build แล้ว push `dist/` ขึ้น branch `gh-pages` (`.nojekyll` + `scripts/deploy-pages.mjs`) ซึ่ง GitHub Pages ตั้งเป็น source ไว้; CI workflow อยู่ใน `.github/workflows/ci.yml` (lint, typecheck, unit/component, coverage, Playwright e2e, build)
+- **Deploy:** `npm run deploy` — build แล้ว push `dist/` ขึ้น branch `gh-pages` (`.nojekyll` + `scripts/deploy-pages.mjs`) ซึ่ง GitHub Pages ตั้งเป็น source ไว้; CI workflow อยู่ใน `.github/workflows/ci.yml` (lint, typecheck, unit/component, coverage, Playwright e2e, build) — บนบัญชีนี้ GitHub Actions ติด billing lock จึงปิด workflow ไว้ชั่วคราวและ deploy ผ่าน `npm run deploy` แทน (ดู `docs/production-audit.md`)
 - **Base path:** `/little-everyday-v2/` ตั้งที่ `vite.config.ts` (`APP_BASE`) และ `index.html`
 
 ## เอกสารที่เกี่ยวข้อง
