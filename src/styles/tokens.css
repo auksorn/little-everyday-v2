@@ -1,0 +1,303 @@
+/* ── little everyday v2 · design tokens ───────────────────────────────
+   Palette: "pocket paper notebook" — warm paper, ink, sage, terracotta.
+   Themes override the same semantic variables so every component follows. */
+
+:root {
+  color-scheme: light;
+
+  --font-display: 'Mitr', 'IBM Plex Sans Thai', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'IBM Plex Sans Thai', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* paper + ink (cream default) */
+  --bg: #f3ecdf;
+  --bg-deep: #ebe1cf;
+  --dot: rgb(63 111 84 / 0.2);
+  --surface: #fffaf0;
+  --surface-2: #f7f0e2;
+  --surface-strong: #fffdf8;
+  --ink: #242b22;
+  --ink-soft: #465140;
+  --ink-faint: #5c6757;
+  --line: #d9cdb8;
+  --line-strong: #948a75;
+  --outline: #2f372e;
+  --overlay: rgb(24 28 23 / 0.46);
+  --shadow-color: rgb(36 43 34 / 0.14);
+  --shadow-color-strong: rgb(36 43 34 / 0.36);
+
+  /* action colors */
+  --accent: #c4653f;
+  --accent-strong: #9c4826;
+  --accent-soft: #f6dfd1;
+  --accent-softer: #fbeee5;
+  --primary-bg: #9c4826;
+  --primary-ink: #fffaf3;
+  --sage: #3f6f54;
+  --sage-strong: #2f5a42;
+  --sage-soft: #dfe9d9;
+  --sage-softer: #edf3e8;
+  --success-text: #28543c;
+  --butter: #d9a441;
+  --butter-soft: #f7e8c2;
+  --butter-ink: #5c3f0d;
+  --danger-text: #932d21;
+  --danger-bg: #a33427;
+  --danger-ink: #fff8f5;
+  --danger-soft: #f8dfda;
+  --focus: #1f5f8f;
+
+  /* rings */
+  --ring-track: #dfd5c2;
+  --ring-value: #3f6f54;
+
+  /* toast (ink slab on paper) */
+  --toast-bg: #242b22;
+  --toast-ink: #fffaf0;
+  --toast-icon: #f5c26b;
+  --toast-action-bg: #f6dfd1;
+  --toast-action-ink: #46200f;
+
+  /* tone families for list cards, emoji stickers and accents */
+  --tone-chip: rgb(255 255 255 / 0.58);
+  --tone-sage-bg: #dfeadb;
+  --tone-sage-bar: #3f6f54;
+  --tone-peach-bg: #f8dfd1;
+  --tone-peach-bar: #c4653f;
+  --tone-butter-bg: #f8e9c3;
+  --tone-butter-bar: #c9962f;
+  --tone-sky-bg: #dbe9f2;
+  --tone-sky-bar: #4f7c9c;
+  --tone-lilac-bg: #e8e0f4;
+  --tone-lilac-bar: #7a5fa8;
+  --tone-rose-bg: #f6dde1;
+  --tone-rose-bar: #b05768;
+
+  /* shape + rhythm */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --gutter: 16px;
+  --content-max: 1060px;
+}
+
+[data-theme='blush'] {
+  color-scheme: light;
+  --bg: #fbeeef;
+  --bg-deep: #f4dde0;
+  --dot: rgb(176 87 104 / 0.2);
+  --surface: #fff9f8;
+  --surface-2: #faecec;
+  --surface-strong: #fffdfd;
+  --ink: #38262d;
+  --ink-soft: #5b434b;
+  --ink-faint: #6f535c;
+  --line: #ead3d6;
+  --line-strong: #a98c92;
+  --outline: #432d35;
+  --shadow-color: rgb(96 40 54 / 0.13);
+  --shadow-color-strong: rgb(96 40 54 / 0.34);
+  --accent: #c26a7f;
+  --accent-strong: #9c4359;
+  --accent-soft: #f6d8de;
+  --accent-softer: #fcecef;
+  --primary-bg: #9c4359;
+  --primary-ink: #fff8f8;
+  --sage: #4a7a5e;
+  --sage-strong: #366146;
+  --sage-soft: #dcebe1;
+  --sage-softer: #ecf4ee;
+  --success-text: #2c5840;
+  --butter-soft: #f8e6c6;
+  --butter-ink: #61420f;
+  --danger-text: #932d21;
+  --danger-soft: #f8dfda;
+  --ring-track: #ead6d9;
+  --ring-value: #4a7a5e;
+  --focus: #1f5f8f;
+  --toast-bg: #38262d;
+  --toast-action-bg: #f6d8de;
+  --toast-action-ink: #46202b;
+  --tone-sage-bg: #dcebe1;
+  --tone-sage-bar: #4a7a5e;
+  --tone-sky-bg: #dce8f2;
+  --tone-sky-bar: #517b9c;
+  --tone-rose-bg: #f6d9df;
+  --tone-rose-bar: #b05768;
+}
+
+[data-theme='night'] {
+  color-scheme: dark;
+  --bg: #121513;
+  --bg-deep: #0c0f0d;
+  --dot: rgb(210 230 215 / 0.09);
+  --surface: #1b1f1c;
+  --surface-2: #242a25;
+  --surface-strong: #202621;
+  --ink: #eef2ea;
+  --ink-soft: #c2cdbf;
+  --ink-faint: #a7b3a4;
+  --line: #303832;
+  --line-strong: #5a685c;
+  --outline: #a9b8aa;
+  --overlay: rgb(0 0 0 / 0.66);
+  --shadow-color: rgb(0 0 0 / 0.34);
+  --shadow-color-strong: rgb(0 0 0 / 0.62);
+  --accent: #f0916a;
+  --accent-strong: #f4a27d;
+  --accent-soft: #3b2a22;
+  --accent-softer: #2a211c;
+  --primary-bg: #f0916a;
+  --primary-ink: #24140c;
+  --sage: #8fc8a4;
+  --sage-strong: #9dd3b0;
+  --sage-soft: #1f3026;
+  --sage-softer: #1a2820;
+  --success-text: #a8d9b9;
+  --butter: #e5b85a;
+  --butter-soft: #3a3020;
+  --butter-ink: #f3d590;
+  --danger-text: #ffa194;
+  --danger-bg: #b34236;
+  --danger-ink: #fff8f5;
+  --danger-soft: #3a2220;
+  --focus: #9ed0ff;
+  --ring-track: #303832;
+  --ring-value: #8fc8a4;
+  --toast-bg: #eef2ea;
+  --toast-ink: #1b1f1c;
+  --toast-icon: #9c4826;
+  --toast-action-bg: #9c4826;
+  --toast-action-ink: #fffaf3;
+  --tone-chip: rgb(255 255 255 / 0.09);
+  --tone-sage-bg: #213528;
+  --tone-sage-bar: #8fc8a4;
+  --tone-peach-bg: #3a2720;
+  --tone-peach-bar: #f0916a;
+  --tone-butter-bg: #3a3020;
+  --tone-butter-bar: #e5b85a;
+  --tone-sky-bg: #1e2d38;
+  --tone-sky-bar: #7fb3d3;
+  --tone-lilac-bg: #2c2540;
+  --tone-lilac-bar: #b29ae0;
+  --tone-rose-bg: #3a2329;
+  --tone-rose-bar: #e58fa0;
+}
+
+[data-theme='sky'] {
+  color-scheme: light;
+  --bg: #eaf2f7;
+  --bg-deep: #dae7f0;
+  --dot: rgb(53 107 143 / 0.2);
+  --surface: #fafdff;
+  --surface-2: #edf4f9;
+  --surface-strong: #ffffff;
+  --ink: #1d2a35;
+  --ink-soft: #3d5162;
+  --ink-faint: #506477;
+  --line: #cddce8;
+  --line-strong: #7f9ab0;
+  --outline: #27394a;
+  --shadow-color: rgb(29 58 82 / 0.13);
+  --shadow-color-strong: rgb(29 58 82 / 0.34);
+  --accent: #3f86b3;
+  --accent-strong: #245f86;
+  --accent-soft: #d9e9f4;
+  --accent-softer: #ebf4fa;
+  --primary-bg: #245f86;
+  --primary-ink: #f7fbff;
+  --sage: #35775d;
+  --sage-strong: #295f49;
+  --sage-soft: #d9ebe1;
+  --sage-softer: #eaf4ee;
+  --success-text: #235542;
+  --butter-soft: #f6e8c5;
+  --butter-ink: #5c3f0d;
+  --danger-text: #932d21;
+  --danger-soft: #f8dfda;
+  --ring-track: #d5e1ea;
+  --ring-value: #35775d;
+  --focus: #1b5d8c;
+  --toast-bg: #1d2a35;
+  --toast-icon: #f5c26b;
+  --toast-action-bg: #d9e9f4;
+  --toast-action-ink: #12344b;
+  --tone-sage-bg: #d9ebe1;
+  --tone-sage-bar: #35775d;
+  --tone-peach-bg: #f8dfd1;
+  --tone-peach-bar: #c4653f;
+  --tone-sky-bg: #d7e8f4;
+  --tone-sky-bar: #3f86b3;
+}
+
+[data-theme='lavender'] {
+  color-scheme: light;
+  --bg: #f2eef9;
+  --bg-deep: #e6dff2;
+  --dot: rgb(91 63 150 / 0.17);
+  --surface: #fbf9ff;
+  --surface-2: #f1ecfa;
+  --surface-strong: #fffdff;
+  --ink: #2c2438;
+  --ink-soft: #4b4160;
+  --ink-faint: #5f5578;
+  --line: #ded4ee;
+  --line-strong: #9a8bb5;
+  --outline: #3a2f4b;
+  --shadow-color: rgb(58 40 92 / 0.13);
+  --shadow-color-strong: rgb(58 40 92 / 0.34);
+  --accent: #8367bf;
+  --accent-strong: #5b3f96;
+  --accent-soft: #e7def7;
+  --accent-softer: #f2ecfc;
+  --primary-bg: #5b3f96;
+  --primary-ink: #fbf9ff;
+  --sage: #3f7359;
+  --sage-strong: #315d47;
+  --sage-soft: #dcebe2;
+  --sage-softer: #ecf4ef;
+  --success-text: #2a5540;
+  --butter-soft: #f6e8c5;
+  --butter-ink: #5c3f0d;
+  --danger-text: #932d21;
+  --danger-soft: #f8dfda;
+  --ring-track: #e3d9f1;
+  --ring-value: #3f7359;
+  --focus: #1f5f8f;
+  --toast-bg: #2c2438;
+  --toast-icon: #f5c26b;
+  --toast-action-bg: #e7def7;
+  --toast-action-ink: #33235a;
+  --tone-sage-bg: #dcebe2;
+  --tone-sage-bar: #3f7359;
+  --tone-sky-bg: #dbe8f2;
+  --tone-sky-bar: #4f7c9c;
+  --tone-lilac-bg: #e7def7;
+  --tone-lilac-bar: #7a5fa8;
+}
+
+/* Tone helper classes: any element can become a paper tone. */
+.tone-sage {
+  --tone-bg: var(--tone-sage-bg);
+  --tone-bar: var(--tone-sage-bar);
+}
+.tone-peach {
+  --tone-bg: var(--tone-peach-bg);
+  --tone-bar: var(--tone-peach-bar);
+}
+.tone-butter {
+  --tone-bg: var(--tone-butter-bg);
+  --tone-bar: var(--tone-butter-bar);
+}
+.tone-sky {
+  --tone-bg: var(--tone-sky-bg);
+  --tone-bar: var(--tone-sky-bar);
+}
+.tone-lilac {
+  --tone-bg: var(--tone-lilac-bg);
+  --tone-bar: var(--tone-lilac-bar);
+}
+.tone-rose {
+  --tone-bg: var(--tone-rose-bg);
+  --tone-bar: var(--tone-rose-bar);
+}
