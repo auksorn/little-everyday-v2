@@ -129,12 +129,12 @@ onBeforeUnmount(() => {
           @keydown="onKeydown"
         >
           <div class="sheet-grab" aria-hidden="true" />
-          <header class="sheet-head">
+          <div class="sheet-head">
             <h2 :id="titleId" class="sheet-title">{{ title }}</h2>
             <button type="button" class="icon-btn sheet-close" aria-label="ปิด" @click="onClose">
               <AppIcon name="close" :size="20" />
             </button>
-          </header>
+          </div>
           <div class="sheet-body">
             <slot />
           </div>
