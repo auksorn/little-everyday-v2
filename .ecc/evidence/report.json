@@ -1,0 +1,165 @@
+{
+  "contract": "docs/design-direction.md — 'pocket paper notebook' for ของจด v2: Thai-first PWA for shopping lists, small goals, and quick notes. Surface: home hub + shopping, tasks, notes, settings. Primary action on home: jump into today's list/goal or add a note. Target viewports: 390x844 (phone) and 1440x900 (desktop).",
+  "targetViewports": ["390x844", "1440x900"],
+  "accessibility": {
+    "status": "pass",
+    "evidence": "Automated axe-core 4.14 scan (tests/component/a11y.test.ts, 31 component tests total) passes on every page, sheet, and toast with color-contrast checked separately in rendered screenshots; viewport meta allows zoom, interactive controls meet 44px touch targets, focus-visible rings verified in e2e smoke, reduced-motion switch sets html[data-reduce-motion=true] and is tested after reload in e2e/app.spec.ts."
+  },
+  "responsive": {
+    "status": "pass",
+    "evidence": "Playwright e2e checks documentElement.scrollWidth <= innerWidth on #/home, #/shopping, #/tasks, #/notes, #/settings at both 390x844 and 1440x900; mobile bottom-nav switches to desktop topnav at >=900px; long Thai labels wrap in cards, sheets and toasts (see mobile-settings.png, desktop-shopping-detail.png)."
+  },
+  "contentStates": {
+    "loading": {
+      "status": "not-applicable",
+      "reason": "All data is synchronous localStorage (no network fetch, no async data source), so there is no loading state; initial render is immediate and the service worker serves the shell offline."
+    },
+    "empty": {
+      "status": "pass",
+      "evidence": "mobile-home-empty.png and desktop-home-empty.png show the welcome card 'สมุดเล่มนี้ยังว่างอยู่' with two clear next actions (start a shopping list, add a first note); empty shopping/tasks/notes pages show a heading + primary CTA; empty search state offers 'ล้างคำค้นหา' (tested e2e and views.test.ts)."
+    },
+    "error": {
+      "status": "pass",
+      "evidence": "mobile-settings-error-toast.png shows a specific Thai error ('ไฟล์สำรองไม่ใช่ JSON ที่ถูกต้อง') with dismiss button when importing an invalid backup; mobile-storage-banner.png shows the persistent non-blocking storage warning when localStorage is blocked while the app keeps working in-memory (e2e test passes)."
+    },
+    "partial": {
+      "status": "pass",
+      "evidence": "mobile-shopping-detail.png shows a partially picked list: picked items grouped under 'หยิบแล้ว', remaining under 'ต้องซื้อ', progress ring 2/4 and estimated total; mobile-home-populated.png shows partial home stats ('ของรอหยิบ 4 อย่าง · งานค้าง 4 ขั้น') and a due-today callout."
+    },
+    "success": {
+      "status": "pass",
+      "evidence": "mobile-shopping-undo-toast.png shows an undo toast after deleting an item; e2e/app.spec.ts verifies completed list banner 'ซื้อครบแล้ว' and completed goal banner 'ทำครบทุกขั้นตอนแล้ว' persist across reload; settings shows saved theme with check badge and persists (mobile-settings.png)."
+    },
+    "permission": {
+      "status": "not-applicable",
+      "reason": "There is no account, login, or server-side permission model; all data stays on-device and the only browser permission surface is the optional PWA install prompt, shown in Settings only when the browser offers it (usePwaInstall) without blocking any feature."
+    }
+  },
+  "renderedEvidence": [
+    {
+      "viewport": "390x844",
+      "artifact": "mobile-home-empty.png",
+      "observation": "First-run home: brand leaf lockup, welcome note card with two actions, 3 preview tiles, bottom nav; type and spacing read as a pocket paper notebook, no horizontal overflow."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "mobile-home-populated.png",
+      "observation": "Populated home: due-today callout, two-column shopping/tasks tiles with wrapped two-line stats, full-width notes strip, spending row, recent note; hierarchy scans top to bottom."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "mobile-shopping-list.png",
+      "observation": "Shopping list page: active lists as tonal cards with progress meta; history toggle and primary 'รายการใหม่' action visible above the fold."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "mobile-shopping-sheet.png",
+      "observation": "Add-list bottom sheet: name field, emoji grid, tone swatches in six colors, disabled-until-valid submit; sheet sits above the bottom nav with backdrop blur."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "mobile-shopping-detail.png",
+      "observation": "List detail: tinted summary header with progress ring 2/4, remaining amount, add-item input with full-width add button, pending and picked sections with clear check controls."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "mobile-shopping-undo-toast.png",
+      "observation": "Undo toast after deleting 'นมสด': high-contrast dark toast with 'เลื่อนกลับ' pill and close button; does not hide add-item input."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "mobile-tasks.png",
+      "observation": "Goals/tasks page: goal cards with progress bars and due badges, history toggle; long Thai goal title wraps within card."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "mobile-task-detail.png",
+      "observation": "Goal detail: summary card, add-todo input, pending/done sections, completion action disabled until all todos are done."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "mobile-notes.png",
+      "observation": "Notes page: quick-note composer on top, search field, note cards with timestamps and edit/delete icon buttons; comfortable reading measure."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "mobile-settings.png",
+      "observation": "Settings: five theme preview cards in a two-column grid with check badge on active cream theme, readable Thai labels; motion switch below."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "mobile-settings-night.png",
+      "observation": "Night theme applied: dark paper background, warm cream ink, peach accents; contrast holds across cards and nav."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "mobile-settings-error-toast.png",
+      "observation": "Invalid backup import shows specific Thai error toast with warning icon and dismiss button, positioned above the bottom nav."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "mobile-storage-banner.png",
+      "observation": "Storage-blocked state: persistent amber status banner under the top bar explains saving is off on this device; welcome screen still renders normally."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "mobile-home-night.png",
+      "observation": "Home in night theme: hero greeting, due callout, tiles and recent note all legible; grade-line accent behind greeting retained subtly."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "desktop-home-populated.png",
+      "observation": "Desktop home: top navigation with active pill, centered max-width content column, asymmetric tile grid with wide notes tile; no stretched empty panels."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "desktop-home-empty.png",
+      "observation": "Desktop empty home keeps the same calm notebook composition; welcome card does not balloon to full width."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "desktop-shopping-list.png",
+      "observation": "Desktop shopping page: two-column list cards, page header with icon/eyebrow/title and primary CTA aligned right."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "desktop-shopping-sheet.png",
+      "observation": "Desktop modal sheet centers as a dialog over a dimmed backdrop with consistent field widths."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "desktop-shopping-detail.png",
+      "observation": "Desktop list detail: two-column work area with sticky summary card on the left and item columns on the right; long item names wrap."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "desktop-tasks.png",
+      "observation": "Desktop tasks page: goal cards in a responsive grid with progress bars and due chips."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "desktop-task-detail.png",
+      "observation": "Desktop goal detail mirrors the shopping detail two-column pattern."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "desktop-notes.png",
+      "observation": "Desktop notes: composer and search in a left rail, notes in a masonry-like grid; readable line lengths."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "desktop-settings.png",
+      "observation": "Desktop settings: theme cards in a row, data section with export/import buttons; scrolled capture confirms below-fold sections lay out cleanly."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "desktop-home-night.png",
+      "observation": "Desktop night home: consistent dark theme at wide viewport."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "desktop-shopping-detail-night.png",
+      "observation": "Desktop night detail page: tonal header adapted for dark theme and item lists legible."
+    }
+  ]
+}

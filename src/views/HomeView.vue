@@ -53,7 +53,7 @@ const tiles = computed<
     tone: string
     emoji: string
     label: string
-    stat: string
+    lines: string[]
     wide?: boolean
   }>
 >(() => [
@@ -62,27 +62,27 @@ const tiles = computed<
     tone: 'tone-sage',
     emoji: '🛒',
     label: 'ซื้อของ',
-    stat:
+    lines:
       shopping.summary.activeLists > 0
-        ? `${shopping.summary.activeLists} รายการ · รอหยิบ ${shopping.summary.pendingItems}`
-        : 'ยังไม่มีรายการ',
+        ? [`${shopping.summary.activeLists} รายการ`, `รอหยิบ ${shopping.summary.pendingItems} อย่าง`]
+        : ['ยังไม่มีรายการ'],
   },
   {
     href: '#/tasks',
     tone: 'tone-peach',
     emoji: '🎯',
-    label: 'งานและเป้าหมาย',
-    stat:
+    label: 'งาน',
+    lines:
       tasks.summary.activeGoals > 0
-        ? `${tasks.summary.activeGoals} เป้าหมาย · ค้าง ${tasks.summary.pendingTodos} ขั้น`
-        : 'ยังไม่มีเป้าหมาย',
+        ? [`${tasks.summary.activeGoals} เป้าหมาย`, `ค้าง ${tasks.summary.pendingTodos} ขั้น`]
+        : ['ยังไม่มีเป้าหมาย'],
   },
   {
     href: '#/notes',
     tone: 'tone-butter',
     emoji: '📝',
     label: 'โน้ต',
-    stat: notes.notes.length > 0 ? `${notes.notes.length} เรื่องที่จดไว้` : 'ยังไม่มีโน้ต',
+    lines: [notes.notes.length > 0 ? `${notes.notes.length} เรื่องที่จดไว้` : 'ยังไม่มีโน้ต'],
     wide: true,
   },
 ])
@@ -163,7 +163,9 @@ const tileIcons: Record<string, IconName> = {
           <span class="tile-sticker" aria-hidden="true">{{ tile.emoji }}</span>
           <span class="tile-body">
             <span class="tile-name">{{ tile.label }}</span>
-            <span class="tile-stat">{{ tile.stat }}</span>
+            <span class="tile-stat">
+              <span v-for="(line, index) in tile.lines" :key="index">{{ line }}</span>
+            </span>
           </span>
           <span class="tile-go" aria-hidden="true">
             <AppIcon :name="tileIcons[tile.href] ?? 'chevron'" :size="18" />
@@ -416,6 +418,8 @@ const tileIcons: Record<string, IconName> = {
 }
 
 .tile-stat {
+  display: flex;
+  flex-direction: column;
   font-size: 0.8rem;
   line-height: 1.45;
   color: var(--ink-soft);
@@ -698,10 +702,4 @@ const tileIcons: Record<string, IconName> = {
   }
 }
 
-@media (min-width: 560px) and (max-width: 719px) {
-  .tile-shopping,
-  .tile-tasks {
-    min-height: 92px;
-  }
-}
 </style>
