@@ -13,18 +13,25 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dist = path.join(root, 'dist')
 
 function run(command, args, cwd = root) {
-  return execFileSync(command, args, { cwd, stdio: 'inherit', shell: process.platform === 'win32' })
+  return execFileSync(command, args, { cwd, stdio: 'inherit' })
+}
+
+// npm on Windows is a .cmd shim that Node only launches through a shell.
+function runNpm(args) {
+  return execFileSync('npm', args, { cwd: root, stdio: 'inherit', shell: true })
 }
 
 console.log('▶ Building production bundle…')
-run('npm', ['run', 'build'])
+runNpm(['run', 'build'])
 
 console.log('▶ Preparing gh-pages branch content…')
+const originUrl = execFileSync('git', ['remote', 'get-url', 'origin'], { cwd: root, encoding: 'utf8' }).trim()
 const staging = await mkdtemp(path.join(tmpdir(), 'little-everyday-v2-pages-'))
 try {
   await cp(dist, staging, { recursive: true })
   await writeFile(path.join(staging, '.nojekyll'), '')
   run('git', ['init', '-b', 'gh-pages'], staging)
+  run('git', ['remote', 'add', 'origin', originUrl], staging)
   run('git', ['config', 'user.name', 'little-everyday-v2 deploy'], staging)
   run('git', ['config', 'user.email', 'actions@users.noreply.github.com'], staging)
   run('git', ['add', '-A'], staging)
